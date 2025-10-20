@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profiles - JSON Display</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .user-profile {
+            background: white;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        .user-name {
+            font-size: 1.4em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .user-email {
+            color: #3498db;
+            font-weight: bold;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .info-section {
+            margin: 10px 0;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        .preferences, .address {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .subscription-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .subscribed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .not-subscribed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Profiles</h1>
+    <div id="userContainer"></div>
+
+    <script>
+        fetch('userProfiles.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Fetch error: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                const container = document.getElementById('userContainer');
+                
+                data.users.forEach(user => {
+                    const userElement = document.createElement('div');
+                    userElement.className = 'user-profile';
+                    
+                    // Format date of birth
+                    const dob = new Date(user.dateOfBirth).toLocaleDateString();
+                    
+                    userElement.innerHTML = `
+                        <div class="user-header">
+                            <div class="user-name">${user.firstName} ${user.lastName}</div>
+                            <div class="user-email">${user.email}</div>
+                        </div>
+                        
+                        <div class="info-grid">
+                            <div class="info-section">
+                                <div class="info-label">Date of Birth</div>
+                                <div>${dob}</div>
+                            </div>
+                            <div class="info-section">
+                                <div class="info-label">Newsletter Subscription</div>
+                                <span class="subscription-status ${user.preferences.subscription ? 'subscribed' : 'not-subscribed'}">
+                                    ${user.preferences.subscription ? 'Subscribed' : 'Not Subscribed'}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="address">
+                            <div class="info-label">Address</div>
+                            <div>${user.address.street}</div>
+                            <div>${user.address.city}, ${user.address.state} ${user.address.zipCode}</div>
+                        </div>
+                        
+                        <div class="preferences">
+                            <div class="info-label">Preferences</div>
+                            <div class="info-grid">
+                                <div><strong>Theme:</strong> ${user.preferences.theme}</div>
+                                <div><strong>Language:</strong> ${user.preferences.language}</div>
+                                <div><strong>Notifications:</strong> ${user.preferences.notifications ? 'Enabled' : 'Disabled'}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    container.appendChild(userElement);
+                });
+            })
+            .catch(err => {
+                console.error('Fetch error: ' + err.message);
+                document.getElementById('userContainer').innerHTML = 
+                    '<p style="color: red; text-align: center;">Error loading user data: ' + err.message + '</p>';
+            });
+    </script>
+</body>
+</html>
